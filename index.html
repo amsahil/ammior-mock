@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AMMIÓR — Where Silence Speaks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Cinzel:wght@400;500;600;700&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --black: #060503;
+    --deep: #0d0b08;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dim: #7a5f25;
+    --cream: #f5ede0;
+    --white: #faf8f4;
+    --text-muted: #8a7a65;
+    --border: rgba(201, 168, 76, 0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 56px;
+    background: linear-gradient(to bottom, rgba(6,5,3,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+    transition: padding 0.4s ease, background 0.4s ease;
+  }
+  nav.scrolled {
+    padding: 16px 56px;
+    background: rgba(6,5,3,0.97);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-logo span {
+    font-size: 10px;
+    display: block;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    margin-top: -2px;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--cream);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  .nav-cta {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--gold);
+    padding: 10px 24px;
+    text-decoration: none;
+    transition: background 0.3s;
+  }
+  .nav-cta:hover { background: var(--gold-light); }
+
+  /* ── HERO ── */
+  .hero {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 140px 56px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(52px, 6vw, 88px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(60px, 7vw, 100px);
+    color: var(--gold);
+    font-weight: 300;
+    display: block;
+    margin-top: -8px;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--gold);
+    padding: 16px 36px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s, transform 0.2s;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  .btn-ghost {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: transparent;
+    padding: 16px 0;
+    text-decoration: none;
+    border: none;
+    border-bottom: 1px solid var(--gold-dim);
+    cursor: pointer;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--gold-light); border-color: var(--gold-light); }
+
+  .hero-right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeIn 1.4s 0.4s forwards;
+  }
+
+  .hero-bottle-wrap {
+    position: relative;
+    width: 340px;
+    height: 500px;
+  }
+
+  /* Decorative golden ring */
+  .hero-ring {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 168, 76, 0.12);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: rotateSlow 30s linear infinite;
+  }
+  .hero-ring::before {
+    content: '';
+    position: absolute;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 168, 76, 0.08);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Fake bottle using CSS */
+  .bottle {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .bottle-svg {
+    filter: drop-shadow(0 40px 80px rgba(201,168,76,0.15)) drop-shadow(0 0 60px rgba(201,168,76,0.05));
+    animation: floatBottle 6s ease-in-out infinite;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Hero background */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 70% 50%, rgba(201,168,76,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 20% 80%, rgba(201,168,76,0.03) 0%, transparent 50%);
+  }
+
+  .hero-line {
+    position: absolute;
+    bottom: 48px;
+    left: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+  }
+  .hero-line::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--gold-dim);
+  }
+
+  /* ── MARQUEE STRIP ── */
+  .marquee-strip {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    overflow: hidden;
+    background: rgba(201,168,76,0.03);
+  }
+  .marquee-track {
+    display: flex;
+    gap: 0;
+    animation: marquee 20s linear infinite;
+    width: max-content;
+  }
+  .marquee-item {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--gold-dim);
+    padding: 0 48px;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 48px;
+  }
+  .marquee-item::after {
+    content: '✦';
+    color: var(--gold);
+    font-size: 8px;
+  }
+
+  /* ── SECTION COMMONS ── */
+  section { padding: 120px 56px; }
+
+  .section-label {
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .section-label::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+
+  .section-title em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-weight: 300;
+    font-size: 1.15em;
+  }
+
+  /* ── ABOUT / BRAND STORY ── */
+  .about {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+  }
+
+  .about-img-frame {
+    position: relative;
+    width: 100%;
+    padding-bottom: 125%;
+    background: var(--deep);
+    overflow: hidden;
+  }
+
+  .about-img-inner {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1a1408 0%, #0d0b08 40%, #1a1408 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-img-deco {
+    width: 60%;
+    opacity: 0.6;
+  }
+
+  .about-frame-border {
+    position: absolute;
+    inset: 16px;
+    border: 1px solid var(--border);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .about-gold-tag {
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 20px 28px;
+    z-index: 3;
+  }
+
+  .about-text p {
+    font-size: 15px;
+    line-height: 1.85;
+    color: rgba(245,237,224,0.7);
+    margin-bottom: 20px;
+  }
+
+  .about-text p strong {
+    color: var(--gold);
+    font-weight: 400;
+  }
+
+  .about-stats {
+    display: flex;
+    gap: 48px;
+    margin-top: 48px;
+    padding-top: 48px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat-num {
+    font-family: 'Cinzel', serif;
+    font-size: 36px;
+    color: var(--gold);
+    font-weight: 400;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── COLLECTION ── */
+  .collection { background: var(--deep); }
+
+  .collection-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 64px;
+  }
+
+  .collection-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .product-card {
+    background: var(--black);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    group: true;
+  }
+
+  .product-card:first-child {
+    grid-row: span 2;
+  }
+
+  .product-img {
+    width: 100%;
+    padding-bottom: 120%;
+    background: linear-gradient(160deg, #1c1508 0%, #0a0804 100%);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.6s ease;
+  }
+
+  .product-card:first-child .product-img {
+    padding-bottom: 100%;
+  }
+
+  .product-card:hover .product-img {
+    transform: scale(1.03);
+  }
+
+  .product-img-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-badge {
+    position: absolute;
+    top: 20px; left: 20px;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    font-weight: 500;
+    z-index: 2;
+  }
+
+  .product-info {
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .product-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+
+  .product-accord {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .product-price {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    color: var(--gold);
+    font-weight: 400;
+  }
+
+  .product-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6,5,3,0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 5;
+  }
+
+  .product-card:hover .product-overlay { opacity: 1; }
+
+  /* ── SIGNATURE EXPERIENCE ── */
+  .experience {
+    background: var(--black);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .experience::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
+    right: -200px; top: -100px;
+    pointer-events: none;
+  }
+
+  .experience-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    margin-top: 80px;
+  }
+
+  .exp-card {
+    background: var(--black);
+    padding: 52px 40px;
+    position: relative;
+    transition: background 0.4s;
+  }
+
+  .exp-card:hover { background: #0f0d09; }
+
+  .exp-num {
+    font-family: 'Cinzel', serif;
+    font-size: 64px;
+    font-weight: 400;
+    color: rgba(201,168,76,0.08);
+    line-height: 1;
+    margin-bottom: 24px;
+    transition: color 0.4s;
+  }
+
+  .exp-card:hover .exp-num { color: rgba(201,168,76,0.15); }
+
+  .exp-icon {
+    width: 40px; height: 40px;
+    margin-bottom: 24px;
+    color: var(--gold);
+  }
+
+  .exp-title {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .exp-desc {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text-muted);
+  }
+
+  /* ── NOTES SECTION ── */
+  .notes-section {
+    background: var(--deep);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    padding: 0;
+  }
+
+  .notes-visual {
+    background: linear-gradient(160deg, #1c1508 0%, #0a0804 100%);
+    padding: 120px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .notes-visual::after {
+    content: 'AMMIÓR';
+    position: absolute;
+    font-family: 'Cinzel', serif;
+    font-size: 120px;
+    font-weight: 700;
+    color: rgba(201,168,76,0.04);
+    bottom: 20px;
+    right: -20px;
+    letter-spacing: -4px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .accord-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .accord-label {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .accord-bar-wrap {
+    flex: 1;
+    height: 2px;
+    background: rgba(201,168,76,0.1);
+    position: relative;
+  }
+
+  .accord-bar {
+    position: absolute;
+    left: 0; top: 0;
+    height: 100%;
+    background: var(--gold);
+    transition: width 1.5s ease;
+  }
+
+  .accord-val {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    color: var(--gold);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .notes-content {
+    padding: 120px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .notes-tier {
+    margin-bottom: 40px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  .notes-tier:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+  .notes-tier-label {
+    font-family: 'Jost', sans-serif;
+    font-size: 9px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .notes-tier-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .notes-tier-desc {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
+  /* ── TESTIMONIALS ── */
+  .testimonials {
+    background: var(--black);
+    text-align: center;
+  }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 80px;
+  }
+
+  .testi-card {
+    background: var(--deep);
+    padding: 48px 36px;
+    border: 1px solid var(--border);
+    transition: border-color 0.3s;
+    text-align: left;
+  }
+  .testi-card:hover { border-color: rgba(201,168,76,0.35); }
+
+  .testi-stars {
+    color: var(--gold);
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 24px;
+  }
+
+  .testi-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--cream);
+    margin-bottom: 28px;
+  }
+
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .testi-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    color: var(--black);
+  }
+
+  .testi-name {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: var(--cream);
+    margin-bottom: 2px;
+  }
+
+  .testi-loc {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* ── SHIPPING BANNER ── */
+  .shipping-banner {
+    background: var(--gold);
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .ship-item {
+    padding: 40px 36px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-right: 1px solid rgba(0,0,0,0.1);
+    transition: background 0.3s;
+    cursor: default;
+  }
+  .ship-item:last-child { border-right: none; }
+  .ship-item:hover { background: var(--gold-light); }
+
+  .ship-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .ship-title {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--black);
+    margin-bottom: 3px;
+  }
+
+  .ship-desc {
+    font-size: 11px;
+    color: rgba(0,0,0,0.6);
+    letter-spacing: 1px;
+  }
+
+  /* ── INSTAGRAM ── */
+  .instagram { background: var(--deep); }
+
+  .ig-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 48px;
+  }
+
+  .ig-handle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--gold);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .ig-handle:hover { color: var(--gold-light); }
+
+  .ig-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+  }
+
+  .ig-tile {
+    padding-bottom: 100%;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .ig-tile-inner {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.4s ease;
+  }
+
+  .ig-tile:hover .ig-tile-inner { transform: scale(1.05); }
+
+  .ig-tile-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6,5,3,0);
+    transition: background 0.3s;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ig-tile:hover .ig-tile-overlay {
+    background: rgba(6,5,3,0.5);
+  }
+
+  .ig-tile-icon {
+    color: white;
+    font-size: 22px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .ig-tile:hover .ig-tile-icon { opacity: 1; }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    background: var(--black);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    padding: 160px 56px;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.06);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .cta-section::after {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.04);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .cta-content { position: relative; z-index: 2; }
+
+  .cta-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(32px, 5vw, 68px);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .cta-title em {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 1.2em;
+    font-weight: 300;
+  }
+
+  .cta-sub {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--text-muted);
+    margin-bottom: 52px;
+    margin-top: 16px;
+  }
+
+  .cta-actions {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--deep);
+    border-top: 1px solid var(--border);
+    padding: 80px 56px 40px;
+  }
+
+  .footer-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+    padding-bottom: 60px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .footer-brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+  }
+
+  .footer-brand-tagline {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+
+  .footer-brand-desc {
+    font-size: 13px;
+    line-height: 1.8;
+    color: rgba(245,237,224,0.45);
+    max-width: 280px;
+  }
+
+  .footer-col-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 24px;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footer-links a {
+    font-size: 13px;
+    color: rgba(245,237,224,0.5);
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-copy {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(245,237,224,0.3);
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: 20px;
+  }
+
+  .footer-socials a {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: rgba(245,237,224,0.4);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .footer-socials a:hover { color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes rotateSlow {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  @keyframes floatBottle {
+    0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+    50% { transform: translate(-50%, -50%) translateY(-16px); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    nav.scrolled { padding: 14px 24px; }
+    .nav-links { display: none; }
+
+    .hero { grid-template-columns: 1fr; height: auto; padding-top: 100px; }
+    .hero-left { padding: 60px 24px 0; }
+    .hero-right { height: 320px; margin: 40px 0; }
+    .hero-line { left: 24px; bottom: 20px; }
+
+    section { padding: 80px 24px; }
+    .about { grid-template-columns: 1fr; gap: 48px; }
+    .collection-grid { grid-template-columns: 1fr; }
+    .product-card:first-child { grid-row: auto; }
+    .experience-grid { grid-template-columns: 1fr; }
+    .notes-section { grid-template-columns: 1fr; }
+    .notes-visual { padding: 80px 24px; }
+    .notes-content { padding: 80px 24px; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .shipping-banner { grid-template-columns: 1fr 1fr; }
+    .ig-grid { grid-template-columns: repeat(3, 1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .collection-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a class="nav-logo" href="#">
+    AMMIÓR
+    <span>Where Silence Speaks</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#about">Our Story</a></li>
+    <li><a href="#notes">Accords</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+  </ul>
+  <a href="#collection" class="nav-cta">Shop Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">New Drop — Elara Collection</p>
+    <h1 class="hero-title">
+      Wear the
+      <em>Invisible.</em>
+    </h1>
+    <p class="hero-subtitle">Luxury inspired fragrances. Long-lasting premium blends.</p>
+    <div class="hero-actions">
+      <a href="#collection" class="btn-primary">Explore Collection</a>
+      <a href="#about" class="btn-ghost">Our Story</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-glow"></div>
+    <div class="hero-ring"></div>
+    <div class="bottle">
+      <svg class="bottle-svg" width="200" height="340" viewBox="0 0 200 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Cap -->
+        <rect x="74" y="12" width="52" height="8" rx="2" fill="#c9a84c"/>
+        <rect x="78" y="4" width="44" height="10" rx="3" fill="#b8943e"/>
+        <rect x="84" y="0" width="32" height="6" rx="2" fill="#c9a84c"/>
+        <!-- Neck -->
+        <rect x="82" y="20" width="36" height="30" rx="2" fill="#1a140a"/>
+        <rect x="84" y="22" width="32" height="26" rx="1" fill="#221b0e"/>
+        <!-- Shoulder -->
+        <path d="M60 50 Q60 68 70 72 L130 72 Q140 68 140 50 Z" fill="#1a140a"/>
+        <!-- Body -->
+        <rect x="58" y="70" width="84" height="200" rx="4" fill="#141008"/>
+        <!-- Body shine -->
+        <rect x="62" y="74" width="16" height="190" rx="2" fill="rgba(201,168,76,0.04)"/>
+        <!-- Label area -->
+        <rect x="68" y="110" width="64" height="110" rx="2" fill="#0d0b06"/>
+        <rect x="70" y="112" width="60" height="106" rx="1" stroke="rgba(201,168,76,0.3)" stroke-width="0.5" fill="none"/>
+        <!-- AM monogram on label -->
+        <text x="100" y="148" text-anchor="middle" font-family="serif" font-size="22" fill="#c9a84c" font-weight="300">AM</text>
+        <text x="100" y="165" text-anchor="middle" font-family="sans-serif" font-size="7" fill="rgba(201,168,76,0.6)" letter-spacing="3">AMMIÓR</text>
+        <line x1="80" y1="172" x2="120" y2="172" stroke="rgba(201,168,76,0.25)" stroke-width="0.5"/>
+        <text x="100" y="185" text-anchor="middle" font-family="sans-serif" font-size="6" fill="rgba(201,168,76,0.4)" letter-spacing="2">ELARA</text>
+        <text x="100" y="196" text-anchor="middle" font-family="sans-serif" font-size="5" fill="rgba(201,168,76,0.3)" letter-spacing="1">50ml EDP</text>
+        <!-- Bottom -->
+        <rect x="58" y="268" width="84" height="8" rx="2" fill="#1a140a"/>
+        <rect x="62" y="274" width="76" height="4" rx="1" fill="#c9a84c" opacity="0.3"/>
+        <!-- Gold edge accent -->
+        <rect x="58" y="70" width="2" height="200" fill="rgba(201,168,76,0.15)"/>
+        <rect x="140" y="70" width="2" height="200" fill="rgba(201,168,76,0.08)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="hero-line">Pan India Shipping Available</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <div class="marquee-item">Opulent</div>
+    <div class="marquee-item">Sophisticated</div>
+    <div class="marquee-item">Timeless</div>
+    <div class="marquee-item">Premium Blends</div>
+    <div class="marquee-item">Luxury Inspired</div>
+    <div class="marquee-item">Pan India Shipping</div>
+    <div class="marquee-item">DM to Order</div>
+    <div class="marquee-item">Opulent</div>
+    <div class="marquee-item">Sophisticated</div>
+    <div class="marquee-item">Timeless</div>
+    <div class="marquee-item">Premium Blends</div>
+    <div class="marquee-item">Luxury Inspired</div>
+    <div class="marquee-item">Pan India Shipping</div>
+    <div class="marquee-item">DM to Order</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about">
+    <div class="about-visual reveal">
+      <div class="about-img-frame">
+        <div class="about-img-inner">
+          <!-- Decorative SVG: perfume bottles art -->
+          <svg class="about-img-deco" viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
+            <!-- Two bottles arranged -->
+            <g transform="translate(40,20)">
+              <rect x="30" y="30" width="60" height="8" rx="2" fill="#c9a84c" opacity="0.7"/>
+              <rect x="36" y="22" width="48" height="10" rx="3" fill="#b8943e" opacity="0.5"/>
+              <rect x="50" y="38" width="20" height="24" rx="1" fill="#1a140a"/>
+              <path d="M18 62 Q18 76 28 80 L92 80 Q102 76 102 62 Z" fill="#1a140a"/>
+              <rect x="16" y="78" width="88" height="200" rx="3" fill="#0d0b06"/>
+              <rect x="28" y="118" width="64" height="100" rx="1" fill="#141008" stroke="rgba(201,168,76,0.25)" stroke-width="0.5"/>
+              <text x="60" y="155" text-anchor="middle" font-family="serif" font-size="18" fill="#c9a84c" opacity="0.8">AM</text>
+              <text x="60" y="168" text-anchor="middle" font-family="sans-serif" font-size="6" fill="rgba(201,168,76,0.5)" letter-spacing="2">AMMIÓR</text>
+            </g>
+            <g transform="translate(150,60)" opacity="0.7">
+              <rect x="22" y="22" width="48" height="6" rx="1" fill="#c9a84c" opacity="0.6"/>
+              <rect x="26" y="16" width="40" height="8" rx="2" fill="#b8943e" opacity="0.4"/>
+              <rect x="38" y="28" width="16" height="20" rx="1" fill="#1a140a"/>
+              <path d="M10 48 Q10 60 20 64 L76 64 Q86 60 86 48 Z" fill="#1a140a"/>
+              <rect x="8" y="62" width="80" height="170" rx="3" fill="#0d0b06"/>
+              <rect x="18" y="96" width="60" height="92" rx="1" fill="#141008" stroke="rgba(201,168,76,0.2)" stroke-width="0.5"/>
+              <text x="48" y="128" text-anchor="middle" font-family="serif" font-size="15" fill="#c9a84c" opacity="0.7">AM</text>
+            </g>
+            <!-- Decorative elements -->
+            <circle cx="150" cy="320" r="60" fill="none" stroke="rgba(201,168,76,0.08)" stroke-width="1"/>
+            <circle cx="150" cy="320" r="40" fill="none" stroke="rgba(201,168,76,0.05)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="about-frame-border"></div>
+      </div>
+      <div class="about-gold-tag">Est. 2024</div>
+    </div>
+
+    <div class="about-text">
+      <p class="section-label reveal">Our Philosophy</p>
+      <h2 class="section-title reveal">
+        Crafted for those who<br/>speak in <em>Scents</em>
+      </h2>
+      <p class="reveal reveal-delay-1">At <strong>AMMIÓR</strong>, we believe fragrance is the most intimate form of self-expression. Born from a passion for opulence and artistry, every bottle we craft carries the weight of a thousand unspoken emotions.</p>
+      <p class="reveal reveal-delay-1">Our luxury-inspired blends are meticulously composed to echo the world's finest fragrances — <strong>long-lasting, deeply complex,</strong> and crafted for the discerning soul who refuses to be ordinary.</p>
+      <p class="reveal reveal-delay-2">Sophisticated. Timeless. Unmistakably <strong>AMMIÓR</strong>.</p>
+      <div class="about-stats reveal reveal-delay-2">
+        <div>
+          <div class="stat-num">2+</div>
+          <div class="stat-label">Collections</div>
+        </div>
+        <div>
+          <div class="stat-num">163+</div>
+          <div class="stat-label">Happy Customers</div>
+        </div>
+        <div>
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Premium Ingredients</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COLLECTION -->
+<section class="collection" id="collection">
+  <div class="collection-header">
+    <div>
+      <p class="section-label reveal">The Drops</p>
+      <h2 class="section-title reveal">Signature <em>Collection</em></h2>
+    </div>
+    <a href="#" class="btn-ghost reveal">View All →</a>
+  </div>
+  <div class="collection-grid reveal">
+    <!-- Card 1 — Large -->
+    <div class="product-card">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <svg width="140" height="240" viewBox="0 0 140 240" xmlns="http://www.w3.org/2000/svg">
+            <rect x="52" y="8" width="36" height="6" rx="1" fill="#c9a84c" opacity="0.8"/>
+            <rect x="56" y="3" width="28" height="6" rx="2" fill="#b8943e" opacity="0.6"/>
+            <rect x="58" y="14" width="24" height="22" rx="1" fill="#1a140a"/>
+            <path d="M36 36 Q36 50 46 54 L94 54 Q104 50 104 36 Z" fill="#1a140a"/>
+            <rect x="34" y="52" width="72" height="168" rx="3" fill="#0f0c07"/>
+            <rect x="46" y="88" width="48" height="88" rx="1" fill="#14110a" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+            <text x="70" y="120" text-anchor="middle" font-family="serif" font-size="16" fill="#c9a84c">AM</text>
+            <text x="70" y="133" text-anchor="middle" font-family="sans-serif" font-size="5" fill="rgba(201,168,76,0.5)" letter-spacing="2">AMMIÓR</text>
+            <line x1="52" y1="138" x2="88" y2="138" stroke="rgba(201,168,76,0.2)" stroke-width="0.5"/>
+            <text x="70" y="148" text-anchor="middle" font-family="sans-serif" font-size="5" fill="rgba(201,168,76,0.4)" letter-spacing="1">ELARA</text>
+            <rect x="34" y="218" width="72" height="6" rx="1" fill="#1a140a"/>
+          </svg>
+        </div>
+        <div class="product-badge">Drop 2 — NEW</div>
+      </div>
+      <div class="product-overlay">
+        <a href="#" class="btn-primary" style="font-size:10px;padding:12px 28px">DM to Order</a>
+        <a href="#" class="btn-ghost">View Notes</a>
+      </div>
+      <div class="product-info">
+        <div>
+          <div class="product-name">Elara</div>
+          <div class="product-accord">Woody · Amber · Musk</div>
+        </div>
+        <div class="product-price">₹1,299</div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="product-card">
+      <div class="product-img" style="padding-bottom:80%">
+        <div class="product-img-inner">
+          <svg width="100" height="170" viewBox="0 0 100 170" xmlns="http://www.w3.org/2000/svg">
+            <rect x="36" y="6" width="28" height="5" rx="1" fill="#c9a84c" opacity="0.7"/>
+            <rect x="38" y="11" width="24" height="16" rx="1" fill="#1a140a"/>
+            <path d="M24 27 Q24 38 32 41 L68 41 Q76 38 76 27 Z" fill="#1a140a"/>
+            <rect x="22" y="39" width="56" height="120" rx="2" fill="#0f0c07"/>
+            <rect x="32" y="62" width="36" height="64" rx="1" fill="#14110a" stroke="rgba(201,168,76,0.25)" stroke-width="0.5"/>
+            <text x="50" y="84" text-anchor="middle" font-family="serif" font-size="12" fill="#c9a84c">AM</text>
+            <text x="50" y="96" text-anchor="middle" font-family="sans-serif" font-size="4" fill="rgba(201,168,76,0.5)" letter-spacing="2">AMMIÓR</text>
+            <text x="50" y="110" text-anchor="middle" font-family="sans-serif" font-size="4" fill="rgba(201,168,76,0.3)" letter-spacing="1">LUMINA</text>
+          </svg>
+        </div>
+      </div>
+      <div class="product-overlay">
+        <a href="#" class="btn-primary" style="font-size:10px;padding:12px 28px">DM to Order</a>
+      </div>
+      <div class="product-info">
+        <div>
+          <div class="product-name">Lumina</div>
+          <div class="product-accord">Floral · Vanilla · Sandalwood</div>
+        </div>
+        <div class="product-price">₹1,199</div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="product-card">
+      <div class="product-img" style="padding-bottom:80%">
+        <div class="product-img-inner">
+          <svg width="100" height="170" viewBox="0 0 100 170" xmlns="http://www.w3.org/2000/svg">
+            <rect x="36" y="6" width="28" height="5" rx="1" fill="#c9a84c" opacity="0.7"/>
+            <rect x="38" y="11" width="24" height="16" rx="1" fill="#1a140a"/>
+            <path d="M24 27 Q24 38 32 41 L68 41 Q76 38 76 27 Z" fill="#1a140a"/>
+            <rect x="22" y="39" width="56" height="120" rx="2" fill="#0a0e0f"/>
+            <rect x="32" y="62" width="36" height="64" rx="1" fill="#0f1314" stroke="rgba(100,180,201,0.25)" stroke-width="0.5"/>
+            <text x="50" y="84" text-anchor="middle" font-family="serif" font-size="12" fill="#6ab4c9">AM</text>
+            <text x="50" y="96" text-anchor="middle" font-family="sans-serif" font-size="4" fill="rgba(106,180,201,0.5)" letter-spacing="2">AMMIÓR</text>
+            <text x="50" y="110" text-anchor="middle" font-family="sans-serif" font-size="4" fill="rgba(106,180,201,0.3)" letter-spacing="1">AURORA</text>
+          </svg>
+        </div>
+        <div class="product-badge" style="background:#4a8fa0;color:white">Drop 1</div>
+      </div>
+      <div class="product-overlay">
+        <a href="#" class="btn-primary" style="font-size:10px;padding:12px 28px">DM to Order</a>
+      </div>
+      <div class="product-info">
+        <div>
+          <div class="product-name">Aurora</div>
+          <div class="product-accord">Fresh · Citrus · Ocean</div>
+        </div>
+        <div class="product-price">₹1,099</div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="product-card">
+      <div class="product-img" style="padding-bottom:80%">
+        <div class="product-img-inner">
+          <svg width="100" height="170" viewBox="0 0 100 170" xmlns="http://www.w3.org/2000/svg">
+            <rect x="36" y="6" width="28" height="5" rx="1" fill="#c9a84c" opacity="0.7"/>
+            <rect x="38" y="11" width="24" height="16" rx="1" fill="#1a140a"/>
+            <path d="M24 27 Q24 38 32 41 L68 41 Q76 38 76 27 Z" fill="#1a140a"/>
+            <rect x="22" y="39" width="56" height="120" rx="2" fill="#120c07"/>
+            <rect x="32" y="62" width="36" height="64" rx="1" fill="#180f08" stroke="rgba(180,100,60,0.3)" stroke-width="0.5"/>
+            <text x="50" y="84" text-anchor="middle" font-family="serif" font-size="12" fill="#c9873e">AM</text>
+            <text x="50" y="96" text-anchor="middle" font-family="sans-serif" font-size="4" fill="rgba(201,135,62,0.5)" letter-spacing="2">AMMIÓR</text>
+            <text x="50" y="110" text-anchor="middle" font-family="sans-serif" font-size="4" fill="rgba(201,135,62,0.3)" letter-spacing="1">OBSIDIAN</text>
+          </svg>
+        </div>
+      </div>
+      <div class="product-overlay">
+        <a href="#" class="btn-primary" style="font-size:10px;padding:12px 28px">DM to Order</a>
+      </div>
+      <div class="product-info">
+        <div>
+          <div class="product-name">Obsidian</div>
+          <div class="product-accord">Oud · Leather · Smoke</div>
+        </div>
+        <div class="product-price">₹1,399</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="why">
+  <div style="max-width:640px;margin-bottom:0">
+    <p class="section-label reveal">Why AMMIÓR</p>
+    <h2 class="section-title reveal">The Art of <em>Wearing Silence</em></h2>
+  </div>
+  <div class="experience-grid">
+    <div class="exp-card reveal">
+      <div class="exp-num">01</div>
+      <svg class="exp-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="18" stroke="currentColor" stroke-width="1"/>
+        <path d="M12 20 Q16 14 20 20 Q24 26 28 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div class="exp-title">Premium Accord Blends</div>
+      <div class="exp-desc">Every fragrance is a symphony of carefully selected accords — from rare oud woods to delicate florals — composing a scent that is distinctly yours.</div>
+    </div>
+    <div class="exp-card reveal reveal-delay-1">
+      <div class="exp-num">02</div>
+      <svg class="exp-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M20 8 L22 16 L30 16 L24 21 L26 29 L20 24 L14 29 L16 21 L10 16 L18 16 Z" stroke="currentColor" stroke-width="1.2" fill="none"/>
+      </svg>
+      <div class="exp-title">Long-Lasting Formula</div>
+      <div class="exp-desc">Our Eau de Parfum concentration ensures your signature scent stays with you from morning's first light to the evening's last whisper.</div>
+    </div>
+    <div class="exp-card reveal reveal-delay-2">
+      <div class="exp-num">03</div>
+      <svg class="exp-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="12" width="24" height="18" rx="2" stroke="currentColor" stroke-width="1.2" fill="none"/>
+        <path d="M14 12 V10 Q14 8 16 8 L24 8 Q26 8 26 10 V12" stroke="currentColor" stroke-width="1.2" fill="none"/>
+        <circle cx="20" cy="21" r="3" stroke="currentColor" stroke-width="1.2" fill="none"/>
+      </svg>
+      <div class="exp-title">Pan India Delivery</div>
+      <div class="exp-desc">Luxury delivered to your doorstep, anywhere across India. Discreetly packaged in signature AMMIÓR presentation boxes worthy of the gift within.</div>
+    </div>
+  </div>
+</section>
+
+<!-- NOTES SECTION -->
+<div class="notes-section" id="notes">
+  <div class="notes-visual">
+    <p class="section-label" style="margin-bottom:40px">Main Accords</p>
+    <div class="accord-row">
+      <span class="accord-label">Woody</span>
+      <div class="accord-bar-wrap"><div class="accord-bar" style="width:88%"></div></div>
+      <span class="accord-val">88</span>
+    </div>
+    <div class="accord-row">
+      <span class="accord-label">Amber</span>
+      <div class="accord-bar-wrap"><div class="accord-bar" style="width:75%"></div></div>
+      <span class="accord-val">75</span>
+    </div>
+    <div class="accord-row">
+      <span class="accord-label">Vanilla</span>
+      <div class="accord-bar-wrap"><div class="accord-bar" style="width:62%"></div></div>
+      <span class="accord-val">62</span>
+    </div>
+    <div class="accord-row">
+      <span class="accord-label">Musk</span>
+      <div class="accord-bar-wrap"><div class="accord-bar" style="width:54%"></div></div>
+      <span class="accord-val">54</span>
+    </div>
+    <div class="accord-row">
+      <span class="accord-label">Floral</span>
+      <div class="accord-bar-wrap"><div class="accord-bar" style="width:40%"></div></div>
+      <span class="accord-val">40</span>
+    </div>
+    <div class="accord-row">
+      <span class="accord-label">Aromatic</span>
+      <div class="accord-bar-wrap"><div class="accord-bar" style="width:32%"></div></div>
+      <span class="accord-val">32</span>
+    </div>
+  </div>
+
+  <div class="notes-content">
+    <p class="section-label">Fragrance Pyramid</p>
+    <h2 class="section-title" style="margin-bottom:48px">Scent <em>Architecture</em></h2>
+    <div class="notes-tier">
+      <div class="notes-tier-label">Top Notes · 0–30 min</div>
+      <div class="notes-tier-name">Bergamot, Pink Pepper & Cardamom</div>
+      <div class="notes-tier-desc">The first breath — bright and electrifying. A citrus-spiced opening that announces your arrival before a word is spoken.</div>
+    </div>
+    <div class="notes-tier">
+      <div class="notes-tier-label">Heart Notes · 30min–4hr</div>
+      <div class="notes-tier-name">Rose Absolute, Jasmine & Iris</div>
+      <div class="notes-tier-desc">The soul of the fragrance. A lush floral heart that blooms with warmth and feminine depth, wrapping you in an invisible embrace.</div>
+    </div>
+    <div class="notes-tier">
+      <div class="notes-tier-label">Base Notes · 4hr+</div>
+      <div class="notes-tier-name">Sandalwood, Amber & Musk</div>
+      <div class="notes-tier-desc">The lasting impression. A rich, creamy drydown that lingers on skin and fabric — the memory you leave behind.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="reviews">
+  <p class="section-label" style="justify-content:center">Reviews</p>
+  <h2 class="section-title reveal">What Our <em>Wearers</em> Say</h2>
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"I sprayed Elara once and received three compliments before my meeting even started. This isn't just a perfume — it's a conversation."</div>
+      <div class="testi-author">
+        <div class="testi-avatar">R</div>
+        <div>
+          <div class="testi-name">Riya Sharma</div>
+          <div class="testi-loc">Mumbai · Verified Buyer</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-1">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"AMMIÓR's Obsidian is everything I want in an oud-based fragrance — deep, masculine, never overbearing. It lasts an entire workday easily."</div>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div>
+          <div class="testi-name">Arjun Mehta</div>
+          <div class="testi-loc">Delhi · Verified Buyer</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card reveal reveal-delay-2">
+      <div class="testi-stars">★★★★★</div>
+      <div class="testi-text">"Finally a luxury fragrance brand that actually delivers on the promise. The packaging alone made me feel like I was unboxing something from Paris."</div>
+      <div class="testi-author">
+        <div class="testi-avatar">P</div>
+        <div>
+          <div class="testi-name">Priya Nair</div>
+          <div class="testi-loc">Bangalore · Verified Buyer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHIPPING STRIP -->
+<div class="shipping-banner">
+  <div class="ship-item">
+    <span class="ship-icon">🚚</span>
+    <div>
+      <div class="ship-title">Pan India Shipping</div>
+      <div class="ship-desc">Delivered to your door</div>
+    </div>
+  </div>
+  <div class="ship-item">
+    <span class="ship-icon">📦</span>
+    <div>
+      <div class="ship-title">Luxury Packaging</div>
+      <div class="ship-desc">Signature presentation box</div>
+    </div>
+  </div>
+  <div class="ship-item">
+    <span class="ship-icon">✦</span>
+    <div>
+      <div class="ship-title">Premium Quality</div>
+      <div class="ship-desc">100% authentic ingredients</div>
+    </div>
+  </div>
+  <div class="ship-item">
+    <span class="ship-icon">💬</span>
+    <div>
+      <div class="ship-title">DM to Order</div>
+      <div class="ship-desc">@ammiorperfumes</div>
+    </div>
+  </div>
+</div>
+
+<!-- INSTAGRAM -->
+<section class="instagram">
+  <div class="ig-header">
+    <div>
+      <p class="section-label">Follow The Journey</p>
+      <h2 class="section-title reveal">Our <em>Gallery</em></h2>
+    </div>
+    <a href="https://instagram.com/ammiorperfumes" target="_blank" class="ig-handle reveal">@ammiorperfumes ↗</a>
+  </div>
+  <div class="ig-grid">
+    <!-- 6 colored tiles representing the IG feed -->
+    <div class="ig-tile">
+      <div class="ig-tile-inner" style="background:linear-gradient(135deg,#1c1508,#0a0804);display:flex;align-items:center;justify-content:center;position:absolute;inset:0">
+        <svg width="60%" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" opacity="0.6">
+          <rect x="28" y="5" width="44" height="4" rx="1" fill="#c9a84c"/>
+          <rect x="32" y="9" width="36" height="16" rx="1" fill="#1a140a"/>
+          <path d="M16 25 Q16 36 24 39 L76 39 Q84 36 84 25 Z" fill="#1a140a"/>
+          <rect x="14" y="37" width="72" height="96" rx="2" fill="#0d0b06"/>
+          <rect x="26" y="56" width="48" height="64" rx="1" fill="#14110a" stroke="rgba(201,168,76,0.3)" stroke-width="0.5"/>
+          <text x="50" y="80" text-anchor="middle" font-family="serif" font-size="14" fill="#c9a84c">AM</text>
+        </svg>
+      </div>
+      <div class="ig-tile-overlay"><span class="ig-tile-icon">♥</span></div>
+    </div>
+    <div class="ig-tile">
+      <div class="ig-tile-inner" style="background:#8B1A1A;display:flex;align-items:center;justify-content:center;position:absolute;inset:0">
+        <div style="font-family:'Cinzel',serif;color:white;font-size:clamp(10px,2vw,16px);letter-spacing:2px;text-align:center;padding:20px;">Just Wanted<br/>One Perfume,<br/><em style="font-family:'Cormorant Garamond',serif;font-style:italic;color:#c9a84c;font-size:1.3em">Buttttttt</em></div>
+      </div>
+      <div class="ig-tile-overlay"><span class="ig-tile-icon">♥</span></div>
+    </div>
+    <div class="ig-tile">
+      <div class="ig-tile-inner" style="background:linear-gradient(135deg,#0f1520,#070d18);display:flex;align-items:center;justify-content:center;position:absolute;inset:0">
+        <svg width="60%" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" opacity="0.7">
+          <rect x="28" y="5" width="44" height="4" rx="1" fill="#6ab4c9"/>
+          <rect x="32" y="9" width="36" height="16" rx="1" fill="#0a0e0f"/>
+          <path d="M16 25 Q16 36 24 39 L76 39 Q84 36 84 25 Z" fill="#0a0e0f"/>
+          <rect x="14" y="37" width="72" height="96" rx="2" fill="#0a0e0f"/>
+          <rect x="26" y="56" width="48" height="64" rx="1" fill="#0f1314" stroke="rgba(106,180,201,0.3)" stroke-width="0.5"/>
+          <text x="50" y="80" text-anchor="middle" font-family="serif" font-size="14" fill="#6ab4c9">AM</text>
+        </svg>
+      </div>
+      <div class="ig-tile-overlay"><span class="ig-tile-icon">♥</span></div>
+    </div>
+    <div class="ig-tile">
+      <div class="ig-tile-inner" style="background:linear-gradient(160deg,#1a1510,#100d09);position:absolute;inset:0;display:flex;align-items:flex-end;padding:20px">
+        <div style="font-family:'Jost',sans-serif;font-size:clamp(9px,1.5vw,13px);letter-spacing:2px;color:rgba(245,237,224,0.6);text-transform:uppercase">It's a Good Day<br/>To Smell Nice</div>
+      </div>
+      <div class="ig-tile-overlay"><span class="ig-tile-icon">♥</span></div>
+    </div>
+    <div class="ig-tile">
+      <div class="ig-tile-inner" style="background:linear-gradient(160deg,#1c1205,#0f0c07);display:flex;align-items:center;justify-content:center;position:absolute;inset:0">
+        <svg width="50%" viewBox="0 0 80 100" xmlns="http://www.w3.org/2000/svg" opacity="0.5">
+          <rect x="24" y="4" width="32" height="3" rx="1" fill="#c9a84c"/>
+          <rect x="27" y="7" width="26" height="12" rx="1" fill="#1a140a"/>
+          <path d="M12 19 Q12 28 18 30 L62 30 Q68 28 68 19 Z" fill="#1a140a"/>
+          <rect x="10" y="28" width="60" height="68" rx="2" fill="#0d0b06"/>
+        </svg>
+      </div>
+      <div class="ig-tile-overlay"><span class="ig-tile-icon">♥</span></div>
+    </div>
+    <div class="ig-tile">
+      <div class="ig-tile-inner" style="background:linear-gradient(135deg,#16110a,#0a0804);display:flex;align-items:center;justify-content:center;position:absolute;inset:0">
+        <div style="text-align:center;">
+          <div style="font-family:'Cinzel',serif;font-size:clamp(14px,2.5vw,22px);color:#c9a84c;letter-spacing:4px">AMMIÓR</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(9px,1.5vw,12px);color:rgba(201,168,76,0.5);letter-spacing:2px;margin-top:4px">Where Silence Speaks</div>
+        </div>
+      </div>
+      <div class="ig-tile-overlay"><span class="ig-tile-icon">♥</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-content">
+    <h2 class="cta-title reveal">
+      Find Your
+      <em>Signature.</em>
+    </h2>
+    <p class="cta-sub reveal">Every soul deserves a scent that speaks for it.</p>
+    <div class="cta-actions reveal">
+      <a href="https://instagram.com/ammiorperfumes" target="_blank" class="btn-primary">DM to Order on Instagram</a>
+      <a href="#collection" class="btn-ghost">Browse Collection</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand-name">AMMIÓR</div>
+      <div class="footer-brand-tagline">Where Silence Speaks</div>
+      <div class="footer-brand-desc">Luxury inspired fragrances crafted for the sophisticated soul. Long-lasting premium blends delivered across India.</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <ul class="footer-links">
+        <li><a href="#collection">Collection</a></li>
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#notes">Fragrance Notes</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Collections</div>
+      <ul class="footer-links">
+        <li><a href="#">Drop 1 — Aurora</a></li>
+        <li><a href="#">Drop 2 — Elara</a></li>
+        <li><a href="#">Lumina</a></li>
+        <li><a href="#">Obsidian</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Connect</div>
+      <ul class="footer-links">
+        <li><a href="https://instagram.com/ammiorperfumes" target="_blank">Instagram</a></li>
+        <li><a href="#">DM to Order</a></li>
+        <li><a href="#">Pan India Shipping</a></li>
+        <li><a href="#">Exhibition Updates</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2024 AMMIÓR. All rights reserved.</div>
+    <div class="footer-socials">
+      <a href="https://instagram.com/ammiorperfumes" target="_blank">Instagram</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll effect
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
